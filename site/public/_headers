@@ -1,0 +1,19 @@
+/registry.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/registry.schema.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/schema+json; charset=utf-8
+
+/bundles/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/previews/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600

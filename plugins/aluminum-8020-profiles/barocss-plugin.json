@@ -1,0 +1,22 @@
+{
+  "spiVersion": 2,
+  "id": "aluminum-8020-profiles",
+  "name": "Aluminum 80/20 T-Slot Extrusions (2020/3030/4040)",
+  "version": "1.0.0",
+  "description": "ProfileCatalogProvider shipping precision 2020, 2040, 3030, and 4040 metric T-slot aluminum extrusion cross-sections with exact 2D loops, area, moment of inertia, and instant 3D beam extrusion.",
+  "author": "BaroCSS Official",
+  "license": "MIT",
+  "repo": "https://github.com/barocss/cad-plugins",
+  "npm": "@barocss/plugin-aluminum-8020",
+  "entry": "./index.ts",
+  "sdkRange": "^0.3.1",
+  "category": "Frames",
+  "kind": "profile-catalog",
+  "tags": ["8020", "t-slot", "aluminum", "frames", "extrusion", "2020", "4040"],
+  "permissions": ["brep:read", "brep:write", "catalog:read"],
+  "codeExample": "import aluminum8020Plugin, { ALUMINUM_8020_PROFILE_CATALOG, buildExtrusionBeamBrep } from 'https://cad-plugins.barocss.com/bundles/aluminum-8020-profiles.mjs';\naluminum8020Plugin.register();\nconst profiles = ALUMINUM_8020_PROFILE_CATALOG.listProfiles({ family: 't-slot' });\nconst beam = buildExtrusionBeamBrep('t-slot-4040', 250);",
+  "parameters": [
+    { "name": "profileId", "kind": "enum", "label": "Extrusion Profile", "default": "t-slot-4040", "range": "t-slot-2020 | t-slot-2040 | t-slot-3030 | t-slot-4040", "description": "Metric T-slot aluminum cross-section" },
+    { "name": "lengthMm", "kind": "length", "label": "Beam Length", "default": 120, "range": "10–3000", "unit": "mm", "description": "Extruded member length" }
+  ]
+}
