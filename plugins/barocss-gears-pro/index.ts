@@ -1,5 +1,11 @@
 import { evaluateCadPart, outputOf, type Brep, type CadPartFeature } from '@barocss/cad';
-import * as CadPlugin from '@barocss/cad/plugin';
+import {
+  defineCadPlugin,
+  type CadPluginManifest,
+  type DefinedCadPlugin,
+  type PartOperationContext,
+  type PluginParamsRecord,
+} from '@barocss/cad/plugin';
 
 export interface GearsProParams {
   readonly teeth: number;
@@ -19,7 +25,7 @@ export const DEFAULT_GEARS_PRO_PARAMS: Readonly<GearsProParams> = Object.freeze(
   gearType: 'spur',
 });
 
-export const GEARS_PRO_MANIFEST = Object.freeze({
+export const GEARS_PRO_MANIFEST: CadPluginManifest = Object.freeze({
   spiVersion: 2 as const,
   id: 'barocss-gears-pro',
   name: 'BaroCSS Gears Pro (Helical & Planetary)',
@@ -31,7 +37,7 @@ export const GEARS_PRO_MANIFEST = Object.freeze({
   permissions: Object.freeze(['brep:read', 'brep:write'] as const),
 });
 
-export const GEARS_PRO_PARAM_SCHEMA = Object.freeze({
+export const GEARS_PRO_PARAM_SCHEMA: PluginParamsRecord = Object.freeze({
   teeth: Object.freeze({ kind: 'integer' as const, label: 'Tooth Count (Z)', default: 18, min: 8, max: 120, step: 1 }),
   moduleMm: Object.freeze({ kind: 'length' as const, label: 'Module (m)', defaultMm: 2.0, minMm: 0.5, maxMm: 12, stepMm: 0.25 }),
   faceWidthMm: Object.freeze({
@@ -153,7 +159,7 @@ const GEAR_OPERATION = Object.freeze({
     readOnly: false,
     idempotent: true,
   }),
-  handler: (feature: Readonly<Record<string, unknown>>, ctx: CadPlugin.PartOperationContext) => {
+  handler: (feature: Readonly<Record<string, unknown>>, ctx: PartOperationContext) => {
     const teeth = typeof feature.teeth === 'number' ? feature.teeth : DEFAULT_GEARS_PRO_PARAMS.teeth;
     const moduleMm = typeof feature.moduleMm === 'number'
       ? ctx.dim(feature.moduleMm, 'moduleMm', true)
@@ -177,26 +183,10 @@ const GEAR_OPERATION = Object.freeze({
   },
 });
 
-const maybeDefineCadPlugin = (CadPlugin as Readonly<Record<string, unknown>>).defineCadPlugin as
-  | ((def: Record<string, unknown>) => Record<string, unknown>)
-  | undefined;
-
-export const gearsProPlugin = typeof maybeDefineCadPlugin === 'function'
-  ? maybeDefineCadPlugin({
-      manifest: GEARS_PRO_MANIFEST,
-      operations: Object.freeze([GEAR_OPERATION]),
-    })
-  : Object.freeze({
-      manifest: GEARS_PRO_MANIFEST,
-      operations: Object.freeze([GEAR_OPERATION]),
-      register: () =>
-        CadPlugin.definePartOperation({
-          kind: GEAR_OPERATION.kind,
-          domain: GEAR_OPERATION.domain,
-          hostUi: GEAR_OPERATION.hostUi,
-          handler: GEAR_OPERATION.handler,
-        }).register(),
-    });
+export const gearsProPlugin: DefinedCadPlugin = defineCadPlugin({
+  manifest: GEARS_PRO_MANIFEST,
+  operations: Object.freeze([GEAR_OPERATION]),
+});
 
 /** Headless verification & 3D preview generator for `scripts/verify-and-build-registry.mjs`. */
 export function createPreviewBrep(): Brep {

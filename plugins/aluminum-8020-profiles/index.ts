@@ -1,5 +1,12 @@
 import { evaluateCadPart, outputOf, type Brep } from '@barocss/cad';
-import * as CadPlugin from '@barocss/cad/plugin';
+import {
+  defineCadPlugin,
+  type CadPluginManifest,
+  type DefinedCadPlugin,
+  type ProfileCatalogFilter,
+  type ProfileCatalogItem,
+  type ProfileCatalogProvider,
+} from '@barocss/cad/plugin';
 
 export interface TSlotProfileSpec {
   readonly id: string;
@@ -124,13 +131,13 @@ export const ALUMINUM_8020_PROFILES: readonly TSlotProfileSpec[] = Object.freeze
   }),
 ]);
 
-export const ALUMINUM_8020_PROFILE_CATALOG = Object.freeze({
+export const ALUMINUM_8020_PROFILE_CATALOG: ProfileCatalogProvider = Object.freeze({
   id: 'aluminum-8020-profiles',
   name: 'Aluminum 80/20 T-Slot Extrusions',
   standard: '80/20 Metric 20/30/40 Series',
   version: '1.0.0',
   description: 'Metric 2020, 2040, 3030, and 4040 T-slot aluminum extrusion profiles.',
-  listProfiles(filter?: { readonly family?: string; readonly standard?: string; readonly query?: string }) {
+  listProfiles(filter?: ProfileCatalogFilter): readonly ProfileCatalogItem[] {
     const q = filter?.query?.trim().toLowerCase() ?? '';
     return ALUMINUM_8020_PROFILES.filter(p => {
       if (filter?.family && p.family !== filter.family) return false;
@@ -139,13 +146,13 @@ export const ALUMINUM_8020_PROFILE_CATALOG = Object.freeze({
       return true;
     });
   },
-  getProfile(profileId: string) {
+  getProfile(profileId: string): ProfileCatalogItem | null {
     return ALUMINUM_8020_PROFILES.find(p => p.id === profileId) ?? null;
   },
 });
 
 export function buildExtrusionBeamBrep(profileId = 't-slot-4040', lengthMm = 90): Brep {
-  const profile = ALUMINUM_8020_PROFILE_CATALOG.getProfile(profileId) ?? ALUMINUM_8020_PROFILES[3];
+  const profile = ALUMINUM_8020_PROFILES.find(p => p.id === profileId) ?? ALUMINUM_8020_PROFILES[3];
   const outer = profile.outerLoop2d.map((start, idx) => ({
     kind: 'line' as const,
     start: [start[0], start[1]] as [number, number],
@@ -174,7 +181,7 @@ export function buildExtrusionBeamBrep(profileId = 't-slot-4040', lengthMm = 90)
   return outputOf(snapshot, 'center_bore').brep;
 }
 
-export const ALUMINUM_8020_MANIFEST = Object.freeze({
+export const ALUMINUM_8020_MANIFEST: CadPluginManifest = Object.freeze({
   spiVersion: 2 as const,
   id: 'aluminum-8020-profiles',
   name: 'Aluminum 80/20 T-Slot Extrusions (2020/3030/4040)',
@@ -186,20 +193,10 @@ export const ALUMINUM_8020_MANIFEST = Object.freeze({
   permissions: Object.freeze(['brep:read', 'brep:write', 'catalog:read'] as const),
 });
 
-const maybeDefineCadPlugin = (CadPlugin as Readonly<Record<string, unknown>>).defineCadPlugin as
-  | ((def: Record<string, unknown>) => Record<string, unknown>)
-  | undefined;
-
-export const aluminum8020Plugin = typeof maybeDefineCadPlugin === 'function'
-  ? maybeDefineCadPlugin({
-      manifest: ALUMINUM_8020_MANIFEST,
-      profileCatalogs: Object.freeze([ALUMINUM_8020_PROFILE_CATALOG]),
-    })
-  : Object.freeze({
-      manifest: ALUMINUM_8020_MANIFEST,
-      profileCatalogs: Object.freeze([ALUMINUM_8020_PROFILE_CATALOG]),
-      register: () => () => {},
-    });
+export const aluminum8020Plugin: DefinedCadPlugin = defineCadPlugin({
+  manifest: ALUMINUM_8020_MANIFEST,
+  profileCatalogs: Object.freeze([ALUMINUM_8020_PROFILE_CATALOG]),
+});
 
 /** Headless verification & 3D preview generator for `scripts/verify-and-build-registry.mjs`. */
 export function createPreviewBrep(): Brep {
