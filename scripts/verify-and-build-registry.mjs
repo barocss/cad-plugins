@@ -18,6 +18,12 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build as esbuild } from 'esbuild';
 import { checkBrep, evaluateCadPart, outputOf } from '@barocss/cad';
+import {
+  CadPluginRegistry,
+  PLUGIN_SPI_VERSION,
+  getProfileCatalogProvider,
+  getSheetBendTableProvider,
+} from '@barocss/cad/plugin';
 import { projectBreps, renderPng, renderSvg } from '@barocss/cad-projection';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
@@ -152,18 +158,24 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
   }
   const sha384 = computeSha384(bundleBytes);
 
-  // Execute bundled ESM headlessly against real @barocss/cad
+  // Execute bundled ESM headlessly against real @barocss/cad v0.3.1 SPI v2
   const mod = await import(`${pathToFileURL(bundlePath).href}?t=${Date.now()}`);
   const plugin = mod.default;
   assert.ok(plugin && typeof plugin === 'object', `${manifest.id}: default export plugin missing`);
+  assert.equal(plugin.manifest?.spiVersion, PLUGIN_SPI_VERSION, `${manifest.id}: must use native defineCadPlugin SPI v${PLUGIN_SPI_VERSION}`);
   assert.equal(typeof plugin.register, 'function', `${manifest.id}: plugin.register() must be a function`);
+  assert.equal(typeof plugin.toMcpToolSchemas, 'function', `${manifest.id}: plugin.toMcpToolSchemas() missing`);
 
   const dispose = plugin.register();
   assert.equal(typeof dispose, 'function', `${manifest.id}: plugin.register() must return a disposer`);
+  assert.equal(CadPluginRegistry.has(manifest.id), true, `${manifest.id}: not registered in CadPluginRegistry`);
 
   try {
     // Plugin-kind-specific runtime smoke verification
     if (manifest.id === 'barocss-gears-pro') {
+      const mcpTools = plugin.toMcpToolSchemas();
+      assert.equal(mcpTools.length, 1, 'barocss-gears-pro must expose 1 MCP tool schema');
+      assert.equal(mcpTools[0].name, 'gears_pro_create', 'unexpected MCP tool name');
       const snap = evaluateCadPart({
         format: 'barocss-cad-part',
         version: 1,
@@ -185,12 +197,16 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
       const audit = checkBrep(gearBrep, { strict: true });
       assert.equal(audit.valid, true, 'barocss-gears-pro generated invalid B-Rep');
     } else if (manifest.id === 'aluminum-8020-profiles') {
-      const profiles = mod.ALUMINUM_8020_PROFILE_CATALOG.listProfiles({ family: 't-slot' });
+      const provider = getProfileCatalogProvider('aluminum-8020-profiles');
+      assert.ok(provider, 'aluminum-8020-profiles not registered via ProfileCatalogProvider');
+      const profiles = await provider.listProfiles({ family: 't-slot' });
       assert.ok(profiles.length >= 4, 'aluminum-8020-profiles must expose >= 4 T-slot profiles');
-      assert.ok(mod.ALUMINUM_8020_PROFILE_CATALOG.getProfile('t-slot-4040'), 't-slot-4040 missing');
+      assert.ok(await provider.getProfile('t-slot-4040'), 't-slot-4040 missing');
     } else if (manifest.id === 'sheet-bend-tables-kr') {
+      const provider = getSheetBendTableProvider('sheet-bend-tables-kr');
+      assert.ok(provider, 'sheet-bend-tables-kr not registered via SheetBendTableProvider');
       for (const material of ['SPCC', 'SUS304', 'AL5052']) {
-        const res = mod.SHEET_BEND_TABLE_KR.lookupBendAllowance({
+        const res = await provider.lookupBendAllowance({
           material,
           thicknessMm: 2.0,
           innerRadiusMm: 2.0,
@@ -218,6 +234,7 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
     writeFileSync(join(PREVIEWS_DIR, `${manifest.id}.png`), png);
   } finally {
     dispose();
+    assert.equal(CadPluginRegistry.has(manifest.id), false, `${manifest.id}: disposer failed to unregister plugin`);
   }
 
   return {

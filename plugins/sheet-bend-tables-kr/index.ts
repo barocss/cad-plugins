@@ -1,20 +1,14 @@
 import { evaluateCadPart, outputOf, type Brep } from '@barocss/cad';
-import * as CadPlugin from '@barocss/cad/plugin';
+import {
+  defineCadPlugin,
+  type CadPluginManifest,
+  type DefinedCadPlugin,
+  type SheetBendAllowanceResult,
+  type SheetBendQuery,
+  type SheetBendTableProvider,
+} from '@barocss/cad/plugin';
 
-export interface SheetBendQuery {
-  readonly material: string;
-  readonly thicknessMm: number;
-  readonly innerRadiusMm: number;
-  readonly bendAngleDeg: number;
-}
-
-export interface SheetBendAllowanceResult {
-  readonly kFactor: number;
-  readonly bendAllowanceMm: number;
-  readonly bendDeductionMm: number;
-  readonly minInnerRadiusMm: number;
-  readonly toolingNote: string;
-}
+export type { SheetBendAllowanceResult, SheetBendQuery };
 
 interface MaterialBendRule {
   readonly code: string;
@@ -59,7 +53,7 @@ function matchRule(material: string): MaterialBendRule | null {
   return KR_MATERIAL_RULES.find(r => r.code.toLowerCase() === norm || r.aliases.includes(norm)) ?? null;
 }
 
-export const SHEET_BEND_TABLE_KR = Object.freeze({
+export const SHEET_BEND_TABLE_KR: SheetBendTableProvider = Object.freeze({
   id: 'sheet-bend-tables-kr',
   name: 'KR/KS Sheet Metal Bend Tables (SPCC / SUS304 / AL5052)',
   vendor: 'BaroCSS Korea Manufacturing Tables',
@@ -89,7 +83,7 @@ export const SHEET_BEND_TABLE_KR = Object.freeze({
   },
 });
 
-export const SHEET_BEND_KR_MANIFEST = Object.freeze({
+export const SHEET_BEND_KR_MANIFEST: CadPluginManifest = Object.freeze({
   spiVersion: 2 as const,
   id: 'sheet-bend-tables-kr',
   name: 'KR/KS Sheet Metal Bend Tables (SPCC / SUS304 / AL5052)',
@@ -101,20 +95,10 @@ export const SHEET_BEND_KR_MANIFEST = Object.freeze({
   permissions: Object.freeze(['brep:read', 'catalog:read'] as const),
 });
 
-const maybeDefineCadPlugin = (CadPlugin as Readonly<Record<string, unknown>>).defineCadPlugin as
-  | ((def: Record<string, unknown>) => Record<string, unknown>)
-  | undefined;
-
-export const sheetBendTablesKrPlugin = typeof maybeDefineCadPlugin === 'function'
-  ? maybeDefineCadPlugin({
-      manifest: SHEET_BEND_KR_MANIFEST,
-      sheetBendTables: Object.freeze([SHEET_BEND_TABLE_KR]),
-    })
-  : Object.freeze({
-      manifest: SHEET_BEND_KR_MANIFEST,
-      sheetBendTables: Object.freeze([SHEET_BEND_TABLE_KR]),
-      register: () => () => {},
-    });
+export const sheetBendTablesKrPlugin: DefinedCadPlugin = defineCadPlugin({
+  manifest: SHEET_BEND_KR_MANIFEST,
+  sheetBendTables: Object.freeze([SHEET_BEND_TABLE_KR]),
+});
 
 /** Build a representative L-flange sheet-metal bracket B-Rep for marketplace 3D preview rendering. */
 export function createPreviewBrep(): Brep {
