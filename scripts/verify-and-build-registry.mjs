@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
+  appendFileSync,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -34,6 +35,9 @@ const SITE_PUBLIC_DIR = join(REPO_ROOT, 'site/public');
 const BUNDLES_DIR = join(SITE_PUBLIC_DIR, 'bundles');
 const PREVIEWS_DIR = join(SITE_PUBLIC_DIR, 'previews');
 
+const MAX_BUNDLE_BYTES = 250 * 1024;
+const OFFICIAL_CATALOG_FILE = 'barocss-official-catalog.json';
+const ALLOWED_LICENSES = Object.freeze(new Set(['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC']));
 const ALLOWED_CATEGORIES = Object.freeze(new Set(['Features', 'Parts', 'Frames', 'Sheet Metal', 'DFM', 'Drawings']));
 const ALLOWED_KINDS = Object.freeze(
   new Set(['feature', 'part-catalog', 'profile-catalog', 'sheet-bend-table', 'dfm-rule-pack', 'drawing-template']),
@@ -41,7 +45,11 @@ const ALLOWED_KINDS = Object.freeze(
 const ID_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const SHA384_RE = /^sha384-[A-Za-z0-9+/=]{64}$/;
-const PERMISSION_RE = /^(brep:read|brep:write|catalog:read|dfm:evaluate|drawing:template|catalog:fetch:https:\/\/[A-Za-z0-9.-]+(?:\/.*)?)$/;
+const EXACT_HTTPS_URL_RE = /^https:\/\/([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)(?:\/[^\s*]*)?$/i;
+const IPV4_HOST_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+const SIMPLE_PERMISSION_SET = Object.freeze(
+  new Set(['brep:read', 'brep:write', 'catalog:read', 'dfm:evaluate', 'drawing:template']),
+);
 
 const FORBIDDEN_SECURITY_PATTERNS = Object.freeze([
   Object.freeze({ name: 'window global', re: /\bwindow\b/ }),
@@ -76,7 +84,25 @@ function scanPluginSecurity(fileLabel, code, permissions) {
   return violations;
 }
 
-function validateManifest(entry, label, schema) {
+function isValidExactHttpsUrl(url) {
+  if (typeof url !== 'string' || url.includes('*')) return false;
+  const match = EXACT_HTTPS_URL_RE.exec(url);
+  if (!match) return false;
+  const host = match[1].toLowerCase();
+  if (host === 'localhost' || host.endsWith('.local') || IPV4_HOST_RE.test(host)) return false;
+  return true;
+}
+
+function isValidPermission(perm) {
+  if (typeof perm !== 'string') return false;
+  if (SIMPLE_PERMISSION_SET.has(perm)) return true;
+  if (perm.startsWith('catalog:fetch:')) {
+    return isValidExactHttpsUrl(perm.slice('catalog:fetch:'.length));
+  }
+  return false;
+}
+
+function validateManifest(entry, label, schema, options = {}) {
   const errors = [];
   if (!entry || typeof entry !== 'object') {
     return [`${label}: manifest must be a JSON object`];
@@ -92,6 +118,9 @@ function validateManifest(entry, label, schema) {
   if (typeof entry.version !== 'string' || !SEMVER_RE.test(entry.version)) {
     errors.push(`${label}: invalid SemVer version "${entry.version}"`);
   }
+  if (typeof entry.license !== 'string' || !ALLOWED_LICENSES.has(entry.license)) {
+    errors.push(`${label}: unsupported license "${entry.license}" (allowed: ${[...ALLOWED_LICENSES].join(', ')})`);
+  }
   if (!ALLOWED_CATEGORIES.has(entry.category)) {
     errors.push(`${label}: invalid category "${entry.category}"`);
   }
@@ -102,13 +131,30 @@ function validateManifest(entry, label, schema) {
     errors.push(`${label}: permissions must be an array`);
   } else {
     for (const perm of entry.permissions) {
-      if (typeof perm !== 'string' || !PERMISSION_RE.test(perm)) {
-        errors.push(`${label}: invalid permission "${perm}"`);
+      if (!isValidPermission(perm)) {
+        errors.push(`${label}: invalid permission "${perm}" (catalog:fetch:* must use an exact HTTPS domain with no wildcards)`);
       }
     }
   }
+  if (entry.repo !== undefined && !isValidExactHttpsUrl(entry.repo)) {
+    errors.push(`${label}: repo must be a valid https:// URL`);
+  }
   if (entry.sha384 !== undefined && (typeof entry.sha384 !== 'string' || !SHA384_RE.test(entry.sha384))) {
     errors.push(`${label}: invalid sha384 SRI hash "${entry.sha384}"`);
+  }
+  if (options.external) {
+    if (!isValidExactHttpsUrl(entry.entryUrl)) {
+      errors.push(`${label}: external manifest entryUrl must be a valid https:// URL`);
+    }
+    if (entry.cdnEntryUrl !== undefined && !isValidExactHttpsUrl(entry.cdnEntryUrl)) {
+      errors.push(`${label}: external manifest cdnEntryUrl must be a valid https:// URL`);
+    }
+    if (typeof entry.sha384 !== 'string' || !SHA384_RE.test(entry.sha384)) {
+      errors.push(`${label}: external manifest requires a valid sha384-... SRI hash`);
+    }
+    if (entry.verified === true && !options.allowVerified) {
+      errors.push(`${label}: verified: true is maintainer-only (allowed only in ${OFFICIAL_CATALOG_FILE})`);
+    }
   }
   return errors;
 }
@@ -151,6 +197,11 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
   });
 
   const bundleBytes = readFileSync(bundlePath);
+  if (bundleBytes.byteLength > MAX_BUNDLE_BYTES) {
+    throw new Error(
+      `${manifest.id}: bundle size ${(bundleBytes.byteLength / 1024).toFixed(1)} KB exceeds ${(MAX_BUNDLE_BYTES / 1024).toFixed(0)} KB ceiling`,
+    );
+  }
   const bundleText = bundleBytes.toString('utf8');
   const bundleViolations = scanPluginSecurity(`bundles/${manifest.id}.mjs`, bundleText, manifest.permissions);
   if (bundleViolations.length) {
@@ -280,8 +331,12 @@ async function main() {
     const filePath = join(REGISTRY_DIR, file);
     const catalog = JSON.parse(readFileSync(filePath, 'utf8'));
     assert.ok(Array.isArray(catalog.plugins), `${file}: expected "plugins" array`);
+    const allowVerified = file === OFFICIAL_CATALOG_FILE;
     for (const ext of catalog.plugins) {
-      const errs = validateManifest(ext, `${file}:${ext?.id ?? 'unknown'}`, schema);
+      const errs = validateManifest(ext, `${file}:${ext?.id ?? 'unknown'}`, schema, {
+        external: true,
+        allowVerified,
+      });
       if (errs.length) throw new Error(errs.join('\n'));
       if (seenIds.has(ext.id)) throw new Error(`Duplicate plugin id "${ext.id}" in ${file}`);
       seenIds.add(ext.id);
@@ -300,6 +355,8 @@ async function main() {
 
   writeFileSync(join(SITE_PUBLIC_DIR, 'registry.json'), `${JSON.stringify(registryPayload, null, 2)}\n`, 'utf8');
 
+  writeStepSummary(entries);
+
   console.log(
     JSON.stringify(
       {
@@ -316,6 +373,30 @@ async function main() {
       2,
     ),
   );
+}
+
+function writeStepSummary(entries) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath) return;
+  const rows = entries.map(entry => {
+    const sizeCell = entry.bundleBytes !== undefined ? `${(entry.bundleBytes / 1024).toFixed(1)} KB` : 'external';
+    const sriCell = entry.sha384 ? `\`${entry.sha384.slice(0, 19)}…\`` : '—';
+    const permsCell = entry.permissions.map(p => `\`${p}\``).join(', ');
+    const verifiedCell = entry.verified ? '✅ Official' : 'Community';
+    const auditCell = entry.source === 'in-repo' ? '✅ SPI v2 + strict `checkBrep` + Sandbox' : '✅ Schema + HTTPS + SRI';
+    return `| \`${entry.id}\` | ${entry.category} | ${permsCell} | ${sizeCell} | ${sriCell} | ${verifiedCell} | ${auditCell} |`;
+  });
+  const md = [
+    '## Plugin Security & B-Rep Audit Summary',
+    '',
+    `Verified **${entries.length}** plugins (bundle ceiling \`<= ${(MAX_BUNDLE_BYTES / 1024).toFixed(0)} KB\`, exact-domain HTTPS fetch policy, zero forbidden globals, zero \`node:*\` imports).`,
+    '',
+    '| Plugin ID | Category | Permissions | Bundle | SHA-384 SRI | Trust | Audit |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...rows,
+    '',
+  ].join('\n');
+  appendFileSync(summaryPath, md, 'utf8');
 }
 
 await main();
