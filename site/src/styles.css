@@ -18,7 +18,7 @@
   --amber-soft: rgba(251, 191, 36, 0.14);
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
   --grid-line: rgba(148, 163, 184, 0.08);
-  --svg-filter: invert(0.92) hue-rotate(180deg) contrast(1.08);
+  --svg-filter: invert(0.94) hue-rotate(180deg) brightness(1.18) contrast(1.15);
 }
 
 [data-theme='light'] {
