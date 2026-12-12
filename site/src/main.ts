@@ -31,6 +31,14 @@ interface PluginEntry {
   readonly screenshots?: readonly string[];
   readonly verified?: boolean;
   readonly trust?: 'official' | 'community';
+  readonly target?: 'universal' | 'studio';
+  readonly studioUi?: Readonly<{
+    readonly panelId: string;
+    readonly title: string;
+    readonly slot: 'right-drawer' | 'bottom-panel' | 'modal';
+    readonly capabilities: readonly string[];
+    readonly iframeEntry?: string;
+  }>;
   readonly codeExample?: string;
   readonly parameters?: readonly PluginParameterMeta[];
 }
@@ -99,13 +107,15 @@ function renderCard(plugin: PluginEntry): string {
   const trustLabel = isOfficial ? '✓ Official Verified' : 'Community';
   const trustClass = isOfficial ? 'badge-verified' : 'badge-community';
   const runtimeLabel = plugin.runtime === 'npm-package' ? 'npm' : 'ESM';
+  const targetLabel = plugin.target === 'studio' ? 'Studio App' : 'Universal';
   return `
     <article class="card" data-plugin-card="${escapeHtml(plugin.id)}">
       <div class="card-preview" data-open-plugin="${escapeHtml(plugin.id)}">
         <div class="card-badges">
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="badge">${escapeHtml(plugin.category)}</span>
             <span class="badge">${runtimeLabel}</span>
+            <span class="badge">${targetLabel}</span>
           </div>
           <span class="badge ${trustClass}">${trustLabel}</span>
         </div>
@@ -162,6 +172,7 @@ function renderModal(plugin: PluginEntry): string {
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
               <span class="badge">${escapeHtml(plugin.category)}</span>
               <span class="badge">SPI v2</span>
+              <span class="badge">${plugin.target === 'studio' ? 'Studio App' : 'Universal'}</span>
               <span class="badge">${plugin.runtime === 'npm-package' ? 'npm Package' : 'Browser ESM'}</span>
               <span class="badge ${plugin.trust === 'official' || plugin.verified ? 'badge-verified' : 'badge-community'}">${
                 plugin.trust === 'official' || plugin.verified ? '✓ Official Verified' : 'Community · SRI Audited'

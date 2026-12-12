@@ -17,8 +17,8 @@
     "type-check": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@barocss/cad": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-0.3.1.tgz",
-    "@barocss/cad-projection": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-projection-0.3.1.tgz"
+    "@barocss/cad": "https://github.com/barocss/cad/releases/download/v0.4.0/barocss-cad-0.4.0.tgz",
+    "@barocss/cad-projection": "https://github.com/barocss/cad/releases/download/v0.4.0/barocss-cad-projection-0.4.0.tgz"
   },
   "devDependencies": {
     "esbuild": "^0.25.12",
@@ -27,8 +27,8 @@
   },
   "pnpm": {
     "overrides": {
-      "@barocss/cad": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-0.3.1.tgz",
-      "@barocss/cad-projection": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-projection-0.3.1.tgz"
+      "@barocss/cad": "https://github.com/barocss/cad/releases/download/v0.4.0/barocss-cad-0.4.0.tgz",
+      "@barocss/cad-projection": "https://github.com/barocss/cad/releases/download/v0.4.0/barocss-cad-projection-0.4.0.tgz"
     }
   }
 }

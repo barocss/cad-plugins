@@ -89,6 +89,27 @@
       "type": "string",
       "enum": ["official", "community"]
     },
+    "target": {
+      "type": "string",
+      "enum": ["universal", "studio"]
+    },
+    "studioUi": {
+      "type": "object",
+      "required": ["panelId", "title", "slot", "capabilities"],
+      "properties": {
+        "panelId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slot": { "type": "string", "enum": ["right-drawer", "bottom-panel", "modal"] },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["selection:read", "mesh:import", "feature:insert", "document:export"]
+          }
+        },
+        "iframeEntry": { "type": "string", "minLength": 1 }
+      }
+    },
     "tags": {
       "type": "array",
       "items": { "type": "string", "minLength": 1, "maxLength": 32 },

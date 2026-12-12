@@ -66,6 +66,12 @@ const ALLOWED_KINDS = Object.freeze(
   new Set(['feature', 'part-catalog', 'profile-catalog', 'sheet-bend-table', 'dfm-rule-pack', 'drawing-template']),
 );
 const ALLOWED_RUNTIMES = Object.freeze(new Set(['esm', 'npm-package']));
+const ALLOWED_TARGETS = Object.freeze(new Set(['universal', 'studio']));
+const ALLOWED_STUDIO_UI_SLOTS = Object.freeze(new Set(['right-drawer', 'bottom-panel', 'modal']));
+const ALLOWED_STUDIO_UI_CAPS = Object.freeze(
+  new Set(['selection:read', 'mesh:import', 'feature:insert', 'document:export']),
+);
+const UNSAFE_URI_SCHEME_RE = /^\s*(?:javascript|data|vbscript):/i;
 const ID_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const SHA384_RE = /^sha384-[A-Za-z0-9+/=]{64}$/;
@@ -154,6 +160,41 @@ function validateManifest(entry, label, schema, options = {}) {
   }
   if (entry.runtime !== undefined && !ALLOWED_RUNTIMES.has(entry.runtime)) {
     errors.push(`${label}: invalid runtime "${entry.runtime}" (allowed: esm, npm-package)`);
+  }
+  if (entry.target !== undefined && !ALLOWED_TARGETS.has(entry.target)) {
+    errors.push(`${label}: invalid target "${entry.target}" (allowed: universal, studio)`);
+  }
+  if (entry.studioUi !== undefined) {
+    const ui = entry.studioUi;
+    if (!ui || typeof ui !== 'object') {
+      errors.push(`${label}: studioUi must be an object`);
+    } else {
+      if (typeof ui.panelId !== 'string' || !ID_RE.test(ui.panelId)) {
+        errors.push(`${label}: studioUi.panelId invalid ("${ui.panelId}")`);
+      }
+      if (typeof ui.title !== 'string' || ui.title.trim().length < 1 || ui.title.length > 80) {
+        errors.push(`${label}: studioUi.title must be 1..80 chars`);
+      }
+      if (!ALLOWED_STUDIO_UI_SLOTS.has(ui.slot)) {
+        errors.push(`${label}: studioUi.slot invalid ("${ui.slot}")`);
+      }
+      if (!Array.isArray(ui.capabilities)) {
+        errors.push(`${label}: studioUi.capabilities must be an array`);
+      } else {
+        for (const cap of ui.capabilities) {
+          if (!ALLOWED_STUDIO_UI_CAPS.has(cap)) {
+            errors.push(`${label}: studioUi.capabilities contains unknown capability "${cap}"`);
+          }
+        }
+      }
+      if (ui.iframeEntry !== undefined) {
+        if (typeof ui.iframeEntry !== 'string' || ui.iframeEntry.trim().length === 0 || UNSAFE_URI_SCHEME_RE.test(ui.iframeEntry)) {
+          errors.push(`${label}: studioUi.iframeEntry rejected (unsafe or empty URI)`);
+        } else if (ui.iframeEntry.includes('://') && !isValidExactHttpsUrl(ui.iframeEntry)) {
+          errors.push(`${label}: studioUi.iframeEntry remote URL must be exact https://`);
+        }
+      }
+    }
   }
   if (!Array.isArray(entry.permissions)) {
     errors.push(`${label}: permissions must be an array`);
@@ -277,6 +318,7 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
   const trustFields = resolveTrust(manifest.id, true);
   return {
     ...manifest,
+    target: manifest.target ?? 'universal',
     source: 'in-repo',
     runtime: 'esm',
     entryUrl: `./bundles/${manifest.id}.mjs`,
@@ -422,6 +464,7 @@ async function main() {
         const verifiedRemote = await verifyRemoteEsmExternalPlugin(ext, label);
         entries.push({
           ...ext,
+          target: ext.target ?? 'universal',
           source: 'external',
           runtime: 'esm',
           bundleBytes: verifiedRemote.bundleBytes,
@@ -431,6 +474,7 @@ async function main() {
       } else {
         entries.push({
           ...ext,
+          target: ext.target ?? 'universal',
           source: 'external',
           runtime: 'npm-package',
           ...trustFields,
@@ -463,6 +507,7 @@ async function main() {
         const verifiedRemote = await verifyRemoteEsmExternalPlugin(ext, label);
         entries.push({
           ...ext,
+          target: ext.target ?? 'universal',
           source: 'external',
           runtime: 'esm',
           bundleBytes: verifiedRemote.bundleBytes,
@@ -472,6 +517,7 @@ async function main() {
       } else {
         entries.push({
           ...ext,
+          target: ext.target ?? 'universal',
           source: 'external',
           runtime: 'npm-package',
           ...trustFields,
