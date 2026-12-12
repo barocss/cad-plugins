@@ -34,8 +34,6 @@ jobs:
       - name: Verify plugins, bundle ESM, compute sha384 & render 3D previews
         run: pnpm verify:plugins
       - name: Build Marketplace site
-        env:
-          SITE_BASE: /
         run: pnpm build:site
       - name: Disable Jekyll processing
         run: touch site/dist/.nojekyll
