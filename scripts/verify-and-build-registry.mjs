@@ -207,7 +207,9 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
     assert.equal(previewAudit.valid, true, `${manifest.id}: preview B-Rep failed strict checkBrep`);
 
     const doc = projectBreps([previewBrep], ['iso'], { hidden: true });
-    const svg = renderSvg(doc, { width: 640, height: 420, hidden: true });
+    const rawSvg = renderSvg(doc, { width: 640, height: 420, hidden: true });
+    // Strip opaque white canvas rect so SVG wireframes render natively over dark/light CAD blueprint grids
+    const svg = rawSvg.replace(/<rect width="100%" height="100%" fill="white"\s*\/>/, '');
     const png = await renderPng(doc, { width: 640, height: 420, hidden: true });
     assert.match(svg, /<svg[\s>]/, `${manifest.id}: invalid SVG preview`);
     assert.ok(png.byteLength > 500, `${manifest.id}: PNG preview unexpectedly small`);
