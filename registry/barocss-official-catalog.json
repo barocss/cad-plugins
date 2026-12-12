@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "description": "External GitHub & npm plugin catalog entries registered alongside in-repo BaroCSS plugins.",
+  "plugins": [
+    {
+      "spiVersion": 2,
+      "id": "barocss-iso-fasteners-catalog",
+      "name": "ISO & DIN Fasteners Catalog",
+      "version": "0.3.1",
+      "description": "External PartCatalogProvider exposing M2–M24 ISO 4762 socket-head cap screws, ISO 4032 hex nuts, and ISO 7089 washers with BOM SKU metadata.",
+      "author": "BaroCSS Official",
+      "license": "MIT",
+      "repo": "https://github.com/barocss/cad",
+      "npm": "@barocss/cad-parts",
+      "entryUrl": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-parts-0.3.1.tgz",
+      "sdkRange": "^0.3.1",
+      "category": "Parts",
+      "kind": "part-catalog",
+      "tags": ["iso", "din", "fasteners", "bolts", "bom"],
+      "permissions": ["brep:read", "catalog:read"],
+      "screenshots": ["./previews/barocss-gears-pro.svg"],
+      "verified": true,
+      "codeExample": "import { registerPartCatalogProvider } from '@barocss/cad/plugin';\n// Install @barocss/cad-parts to enable ISO/DIN hardware catalogs in Studio & MCP.",
+      "parameters": [
+        { "name": "standard", "kind": "enum", "label": "Standard", "default": "ISO 4762", "range": "ISO 4762 | ISO 4032 | ISO 7089" },
+        { "name": "threadSize", "kind": "enum", "label": "Nominal Thread", "default": "M6", "range": "M2–M24" },
+        { "name": "lengthMm", "kind": "length", "label": "Shank Length", "default": 20, "range": "6–120", "unit": "mm" }
+      ]
+    },
+    {
+      "spiVersion": 2,
+      "id": "barocss-dfm-cnc-aerospace",
+      "name": "CNC Aerospace DFM Rule Pack",
+      "version": "0.3.1",
+      "description": "Custom DfmRulePack enforcing 3/5-axis CNC aerospace guidelines: minimum internal fillet radius >= 1.5 mm, deep-pocket L/D <= 4, and thin-wall >= 1.2 mm.",
+      "author": "BaroCSS Official",
+      "license": "MIT",
+      "repo": "https://github.com/barocss/cad",
+      "npm": "@barocss/cad-cae",
+      "entryUrl": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-cae-0.3.1.tgz",
+      "sdkRange": "^0.3.1",
+      "category": "DFM",
+      "kind": "dfm-rule-pack",
+      "tags": ["dfm", "cnc", "aerospace", "quoting", "quality"],
+      "permissions": ["brep:read", "dfm:evaluate"],
+      "screenshots": ["./previews/aluminum-8020-profiles.svg"],
+      "verified": true,
+      "codeExample": "import { analyzeDfm } from '@barocss/cad-cae/dfm';\nconst report = analyzeDfm(partBrep, { process: 'cnc-5axis', material: 'al7075', minWallMm: 1.2 });",
+      "parameters": [
+        { "name": "minWallMm", "kind": "length", "label": "Min Wall Thickness", "default": 1.2, "range": "0.5–10", "unit": "mm" },
+        { "name": "minToolRadiusMm", "kind": "length", "label": "Min Internal Tool Radius", "default": 1.5, "range": "0.5–12", "unit": "mm" },
+        { "name": "maxPocketAspect", "kind": "number", "label": "Max Pocket Aspect Ratio", "default": 4.0, "range": "1–8" }
+      ]
+    },
+    {
+      "spiVersion": 2,
+      "id": "barocss-iso-a3-drawing-kit",
+      "name": "ISO 7200 A3/A4 Drawing Template Kit",
+      "version": "0.3.1",
+      "description": "Production 2D drawing sheet preset bundling ISO 7200 title blocks, third/first-angle projection symbols, ISO 128 material hatching, and #30863 BOM balloons.",
+      "author": "BaroCSS Official",
+      "license": "MIT",
+      "repo": "https://github.com/barocss/cad",
+      "npm": "@barocss/cad-projection",
+      "entryUrl": "https://github.com/barocss/cad/releases/download/v0.3.1/barocss-cad-projection-0.3.1.tgz",
+      "sdkRange": "^0.3.1",
+      "category": "Drawings",
+      "kind": "drawing-template",
+      "tags": ["iso7200", "pdf", "dxf", "bom", "balloons"],
+      "permissions": ["brep:read", "drawing:template"],
+      "screenshots": ["./previews/sheet-bend-tables-kr.svg"],
+      "verified": true,
+      "codeExample": "import { renderDrawingSheetSvg } from '@barocss/cad-projection';\nimport { renderPdf } from '@barocss/cad-projection/pdf';",
+      "parameters": [
+        { "name": "sheet", "kind": "enum", "label": "Sheet Size", "default": "A3", "range": "A4 | A3 | A2 | ANSI-B" },
+        { "name": "projectionAngle", "kind": "enum", "label": "Projection Angle", "default": "third-angle", "range": "third-angle | first-angle" },
+        { "name": "dimensionTextHeightMm", "kind": "length", "label": "Dimension Text Height", "default": 3.5, "range": "1–50", "unit": "mm" }
+      ]
+    }
+  ]
+}

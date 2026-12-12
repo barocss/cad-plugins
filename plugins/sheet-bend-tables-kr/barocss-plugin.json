@@ -1,0 +1,24 @@
+{
+  "spiVersion": 2,
+  "id": "sheet-bend-tables-kr",
+  "name": "KR/KS Sheet Metal Bend Tables (SPCC / SUS304 / AL5052)",
+  "version": "1.0.0",
+  "description": "SheetBendTableProvider shipping Korean/KS & JIS press-brake K-factor, bend allowance, bend deduction, minimum inner radius, and V-die tooling tables for SPCC, SUS304, and AL5052.",
+  "author": "BaroCSS Official",
+  "license": "MIT",
+  "repo": "https://github.com/barocss/cad-plugins",
+  "npm": "@barocss/plugin-sheet-bend-tables-kr",
+  "entry": "./index.ts",
+  "sdkRange": "^0.3.1",
+  "category": "Sheet Metal",
+  "kind": "sheet-bend-table",
+  "tags": ["sheet-metal", "k-factor", "bend-deduction", "spcc", "sus304", "al5052", "press-brake"],
+  "permissions": ["brep:read", "catalog:read"],
+  "codeExample": "import sheetBendTablesKrPlugin, { SHEET_BEND_TABLE_KR } from 'https://cad-plugins.barocss.com/bundles/sheet-bend-tables-kr.mjs';\nsheetBendTablesKrPlugin.register();\nconst bend = SHEET_BEND_TABLE_KR.lookupBendAllowance({ material: 'SUS304', thicknessMm: 2.0, innerRadiusMm: 2.0, bendAngleDeg: 90 });",
+  "parameters": [
+    { "name": "material", "kind": "enum", "label": "Sheet Material", "default": "SPCC", "range": "SPCC | SUS304 | AL5052", "description": "KS/JIS sheet steel or aluminum grade" },
+    { "name": "thicknessMm", "kind": "length", "label": "Sheet Thickness (T)", "default": 2.0, "range": "0.8–6.0", "unit": "mm", "description": "Nominal blank thickness" },
+    { "name": "innerRadiusMm", "kind": "length", "label": "Inner Bend Radius (R)", "default": 2.0, "range": "0.8–12.0", "unit": "mm", "description": "Punch tip inside radius" },
+    { "name": "bendAngleDeg", "kind": "angle", "label": "Bend Angle", "default": 90, "range": "15–165", "unit": "°", "description": "Included bend sweep angle" }
+  ]
+}

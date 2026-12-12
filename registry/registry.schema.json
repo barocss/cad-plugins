@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cad-plugins.barocss.com/registry.schema.json",
+  "title": "BaroCSS CAD Plugin Manifest & Registry Entry",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "description",
+    "author",
+    "license",
+    "sdkRange",
+    "category",
+    "permissions"
+  ],
+  "properties": {
+    "spiVersion": {
+      "type": "integer",
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 400
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "license": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "repo": {
+      "type": "string",
+      "format": "uri"
+    },
+    "npm": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entryUrl": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha384": {
+      "type": "string",
+      "pattern": "^sha384-[A-Za-z0-9+/=]{64}$"
+    },
+    "sdkRange": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "category": {
+      "type": "string",
+      "enum": ["Features", "Parts", "Frames", "Sheet Metal", "DFM", "Drawings"]
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["feature", "part-catalog", "profile-catalog", "sheet-bend-table", "dfm-rule-pack", "drawing-template"]
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 32 },
+      "maxItems": 12
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(brep:read|brep:write|catalog:read|dfm:evaluate|drawing:template|catalog:fetch:https://[A-Za-z0-9.-]+(?:/.*)?)$"
+      }
+    },
+    "screenshots": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "codeExample": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind", "label"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string" },
+          "label": { "type": "string" },
+          "default": {},
+          "range": { "type": "string" },
+          "unit": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
