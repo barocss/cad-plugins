@@ -277,7 +277,8 @@ a:hover {
 
 .card-preview {
   position: relative;
-  height: 205px;
+  height: 215px;
+  padding-top: 28px;
   background-color: var(--bg-preview);
   background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
@@ -290,14 +291,15 @@ a:hover {
 }
 
 .card-preview img {
-  max-width: 92%;
-  max-height: 90%;
+  max-width: 88%;
+  max-height: 88%;
   object-fit: contain;
   filter: var(--svg-filter);
 }
 
 .card-badges {
   position: absolute;
+  z-index: 2;
   top: 10px;
   left: 10px;
   right: 10px;
