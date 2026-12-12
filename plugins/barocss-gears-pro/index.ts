@@ -39,8 +39,8 @@ export const GEARS_PRO_MANIFEST: CadPluginManifest = Object.freeze({
 
 export const GEARS_PRO_PARAM_SCHEMA: PluginParamsRecord = Object.freeze({
   teeth: Object.freeze({ kind: 'integer' as const, label: 'Tooth Count (Z)', default: 18, min: 8, max: 120, step: 1 }),
-  moduleMm: Object.freeze({ kind: 'length' as const, label: 'Module (m)', defaultMm: 2.0, minMm: 0.5, maxMm: 12, stepMm: 0.25 }),
-  faceWidthMm: Object.freeze({
+  module: Object.freeze({ kind: 'length' as const, label: 'Module (m)', defaultMm: 2.0, minMm: 0.5, maxMm: 12, stepMm: 0.25 }),
+  faceWidth: Object.freeze({
     kind: 'length' as const,
     label: 'Face Width',
     defaultMm: 12.0,
@@ -49,7 +49,7 @@ export const GEARS_PRO_PARAM_SCHEMA: PluginParamsRecord = Object.freeze({
     stepMm: 1,
     gizmo: Object.freeze({ kind: 'linear' as const, axis: 'z' as const, anchor: 'origin' as const }),
   }),
-  boreDiameterMm: Object.freeze({
+  boreDiameter: Object.freeze({
     kind: 'length' as const,
     label: 'Center Bore Ø',
     defaultMm: 10.0,
@@ -58,7 +58,7 @@ export const GEARS_PRO_PARAM_SCHEMA: PluginParamsRecord = Object.freeze({
     stepMm: 0.5,
     gizmo: Object.freeze({ kind: 'radial' as const, axis: 'z' as const, anchor: 'origin' as const }),
   }),
-  pressureAngleDeg: Object.freeze({ kind: 'angle' as const, label: 'Pressure Angle', defaultDeg: 20, minDeg: 14.5, maxDeg: 25, stepDeg: 0.5 }),
+  pressureAngle: Object.freeze({ kind: 'angle' as const, label: 'Pressure Angle', defaultDeg: 20, minDeg: 14.5, maxDeg: 25, stepDeg: 0.5 }),
   gearType: Object.freeze({
     kind: 'enum' as const,
     label: 'Gear Style',
@@ -161,17 +161,21 @@ const GEAR_OPERATION = Object.freeze({
   }),
   handler: (feature: Readonly<Record<string, unknown>>, ctx: PartOperationContext) => {
     const teeth = typeof feature.teeth === 'number' ? feature.teeth : DEFAULT_GEARS_PRO_PARAMS.teeth;
-    const moduleMm = typeof feature.moduleMm === 'number'
-      ? ctx.dim(feature.moduleMm, 'moduleMm', true)
+    const rawModule = typeof feature.module === 'number' ? feature.module : feature.moduleMm;
+    const moduleMm = typeof rawModule === 'number'
+      ? ctx.dim(rawModule, 'module', true)
       : DEFAULT_GEARS_PRO_PARAMS.moduleMm;
-    const faceWidthMm = typeof feature.faceWidthMm === 'number'
-      ? ctx.dim(feature.faceWidthMm, 'faceWidthMm', true)
+    const rawFaceWidth = typeof feature.faceWidth === 'number' ? feature.faceWidth : feature.faceWidthMm;
+    const faceWidthMm = typeof rawFaceWidth === 'number'
+      ? ctx.dim(rawFaceWidth, 'faceWidth', true)
       : DEFAULT_GEARS_PRO_PARAMS.faceWidthMm;
-    const boreDiameterMm = typeof feature.boreDiameterMm === 'number'
-      ? feature.boreDiameterMm
+    const rawBore = typeof feature.boreDiameter === 'number' ? feature.boreDiameter : feature.boreDiameterMm;
+    const boreDiameterMm = typeof rawBore === 'number'
+      ? rawBore
       : DEFAULT_GEARS_PRO_PARAMS.boreDiameterMm;
-    const pressureAngleDeg = typeof feature.pressureAngleDeg === 'number'
-      ? feature.pressureAngleDeg
+    const rawPressureAngle = typeof feature.pressureAngle === 'number' ? feature.pressureAngle : feature.pressureAngleDeg;
+    const pressureAngleDeg = typeof rawPressureAngle === 'number'
+      ? rawPressureAngle
       : DEFAULT_GEARS_PRO_PARAMS.pressureAngleDeg;
     const gearType = feature.gearType === 'helical' || feature.gearType === 'planetary-sun'
       ? feature.gearType

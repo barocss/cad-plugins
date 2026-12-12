@@ -81,6 +81,14 @@
       "type": "string",
       "enum": ["feature", "part-catalog", "profile-catalog", "sheet-bend-table", "dfm-rule-pack", "drawing-template"]
     },
+    "runtime": {
+      "type": "string",
+      "enum": ["esm", "npm-package"]
+    },
+    "trust": {
+      "type": "string",
+      "enum": ["official", "community"]
+    },
     "tags": {
       "type": "array",
       "items": { "type": "string", "minLength": 1, "maxLength": 32 },

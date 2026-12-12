@@ -24,11 +24,13 @@ interface PluginEntry {
   readonly sdkRange: string;
   readonly category: string;
   readonly kind?: string;
+  readonly runtime?: 'esm' | 'npm-package';
   readonly source?: 'in-repo' | 'external';
   readonly tags?: readonly string[];
   readonly permissions: readonly string[];
   readonly screenshots?: readonly string[];
   readonly verified?: boolean;
+  readonly trust?: 'official' | 'community';
   readonly codeExample?: string;
   readonly parameters?: readonly PluginParameterMeta[];
 }
@@ -53,6 +55,7 @@ const CATEGORIES = Object.freeze([
 ] as const);
 
 const STUDIO_INSTALL_BASE = 'https://cad.barocss.com/?installPlugin=';
+const SUBMIT_PLUGIN_URL = 'https://github.com/barocss/cad-plugins/issues/new?template=submit-plugin.yml';
 
 let registry: RegistryPayload | null = null;
 let activeCategory = 'All';
@@ -92,13 +95,19 @@ function filteredPlugins(): readonly PluginEntry[] {
 function renderCard(plugin: PluginEntry): string {
   const preview = plugin.screenshots?.[0] ?? './previews/barocss-gears-pro.svg';
   const installHref = `${STUDIO_INSTALL_BASE}${encodeURIComponent(plugin.id)}`;
-  const verifiedLabel = plugin.sha384 ? '✓ SRI Verified' : plugin.verified ? '✓ Official' : 'Community';
+  const isOfficial = plugin.trust === 'official' || plugin.verified === true;
+  const trustLabel = isOfficial ? '✓ Official Verified' : 'Community';
+  const trustClass = isOfficial ? 'badge-verified' : 'badge-community';
+  const runtimeLabel = plugin.runtime === 'npm-package' ? 'npm' : 'ESM';
   return `
     <article class="card" data-plugin-card="${escapeHtml(plugin.id)}">
       <div class="card-preview" data-open-plugin="${escapeHtml(plugin.id)}">
         <div class="card-badges">
-          <span class="badge">${escapeHtml(plugin.category)}</span>
-          <span class="badge badge-verified">${verifiedLabel}</span>
+          <div style="display:flex;gap:6px;">
+            <span class="badge">${escapeHtml(plugin.category)}</span>
+            <span class="badge">${runtimeLabel}</span>
+          </div>
+          <span class="badge ${trustClass}">${trustLabel}</span>
         </div>
         <img src="${escapeHtml(preview)}" alt="${escapeHtml(plugin.name)} 3D CAD preview" loading="lazy" />
       </div>
@@ -153,7 +162,10 @@ function renderModal(plugin: PluginEntry): string {
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
               <span class="badge">${escapeHtml(plugin.category)}</span>
               <span class="badge">SPI v2</span>
-              <span class="badge badge-verified">${plugin.sha384 ? '✓ sha384 SRI Verified' : '✓ Verified Catalog'}</span>
+              <span class="badge">${plugin.runtime === 'npm-package' ? 'npm Package' : 'Browser ESM'}</span>
+              <span class="badge ${plugin.trust === 'official' || plugin.verified ? 'badge-verified' : 'badge-community'}">${
+                plugin.trust === 'official' || plugin.verified ? '✓ Official Verified' : 'Community · SRI Audited'
+              }</span>
               <span class="badge">SDK ${escapeHtml(plugin.sdkRange)}</span>
             </div>
           </div>
@@ -249,9 +261,9 @@ function render(): void {
         </div>
         <nav class="nav-actions">
           <a class="nav-link" href="./registry.json" target="_blank" rel="noopener noreferrer">registry.json</a>
-          <a class="nav-link" href="https://cad-docs.barocss.com/" target="_blank" rel="noopener noreferrer">SDK Docs</a>
+          <a class="nav-link" href="https://cad-docs.barocss.com/guide/plugins" target="_blank" rel="noopener noreferrer">Plugin Docs</a>
           <a class="nav-link" href="https://cad.barocss.com/" target="_blank" rel="noopener noreferrer">CAD Studio ↗</a>
-          <a class="nav-link" href="https://github.com/barocss/cad-plugins" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="nav-link nav-cta" href="${SUBMIT_PLUGIN_URL}" target="_blank" rel="noopener noreferrer">+ Submit Plugin</a>
           <button type="button" class="theme-btn" id="theme-toggle">${theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
         </nav>
       </div>
@@ -297,7 +309,8 @@ function render(): void {
 
     <footer class="footer">
       MIT Open Source · Powered by <a href="https://github.com/barocss/cad">barocss/cad</a> &amp;
-      <a href="https://github.com/barocss/cad-plugins">barocss/cad-plugins</a> · Submit a plugin via Pull Request.
+      <a href="https://github.com/barocss/cad-plugins">barocss/cad-plugins</a> ·
+      <a href="${SUBMIT_PLUGIN_URL}" target="_blank" rel="noopener noreferrer">Submit a Plugin (Zero-Clone)</a>
     </footer>
 
     ${activePlugin ? renderModal(activePlugin) : ''}
