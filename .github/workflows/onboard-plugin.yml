@@ -1,0 +1,127 @@
+name: Onboard Submitted Community Plugin
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      plugin_id:
+        description: Plugin ID (lowercase slug)
+        required: true
+      plugin_name:
+        description: Display name
+        required: true
+      version:
+        description: SemVer version
+        required: true
+      category:
+        description: Category (Features, Parts, Frames, Sheet Metal, DFM, Drawings)
+        required: true
+      kind:
+        description: Kind (feature, part-catalog, profile-catalog, sheet-bend-table, dfm-rule-pack, drawing-template)
+        required: true
+      license:
+        description: OSI license (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC)
+        required: true
+      author:
+        description: Author or Organization
+        required: true
+      repo_url:
+        description: Source repository HTTPS URL
+        required: true
+      entry_url:
+        description: ESM bundle HTTPS URL (.mjs)
+        required: true
+      sha384:
+        description: SHA-384 SRI hash (sha384-...)
+        required: true
+      permissions:
+        description: Comma-separated permissions
+        required: true
+      description:
+        description: Short description
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  onboard:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.issue.labels.*.name, 'plugin-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generate registry/community/<id>.json from submission
+        id: parse
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          SUBMISSION_JSON: >-
+            ${{ github.event_name == 'workflow_dispatch' && toJSON(inputs) || '' }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SUBMISSION_JSON=$(node -e "
+              const i = JSON.parse(process.env.SUBMISSION_JSON);
+              console.log(JSON.stringify({
+                id: i.plugin_id,
+                name: i.plugin_name,
+                version: i.version,
+                category: i.category,
+                kind: i.kind,
+                license: i.license,
+                author: i.author,
+                repo: i.repo_url,
+                entryUrl: i.entry_url,
+                sha384: i.sha384,
+                permissions: i.permissions,
+                description: i.description,
+              }));
+            ")
+          fi
+          OUT=$(SUBMISSION_JSON="$SUBMISSION_JSON" node scripts/parse-submission-issue.mjs)
+          PLUGIN_ID=$(echo "$OUT" | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).id)")
+          echo "plugin_id=$PLUGIN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch remote .mjs, verify sha384, security scan & isolated B-Rep check
+        run: pnpm verify:plugins
+
+      - name: Open onboarding Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLUGIN_ID: ${{ steps.parse.outputs.plugin_id }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          BRANCH="plugin/onboard-${PLUGIN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add "registry/community/${PLUGIN_ID}.json"
+          git commit -m "feat(community): onboard plugin ${PLUGIN_ID}"
+          git push --force-with-lease origin "$BRANCH"
+          CLOSES=""
+          if [ -n "$ISSUE_NUMBER" ]; then
+            CLOSES="Closes #${ISSUE_NUMBER}"
+          fi
+          PR_URL=$(gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "feat(community): onboard plugin ${PLUGIN_ID}" \
+            --body "Automated zero-clone plugin onboarding PR for \`${PLUGIN_ID}\`. Verified remote \`.mjs\` \`sha384\` SRI, static security scan, isolated \`env:{}\` / \`5s\` execution, strict \`checkBrep\`, and 3D preview generation. ${CLOSES}" \
+            || gh pr view "$BRANCH" --json url --jq .url)
+          echo "Opened PR: $PR_URL"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "Automated verification **PASSED**! Opened onboarding PR: ${PR_URL}"
+          fi

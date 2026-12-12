@@ -17,10 +17,10 @@
   "codeExample": "import gearsProPlugin from 'https://cad-plugins.barocss.com/bundles/barocss-gears-pro.mjs';\nconst dispose = gearsProPlugin.register();\n// Now evaluateCadPart supports kind: 'gears-pro-spur' and Studio/MCP expose gears_pro_create.",
   "parameters": [
     { "name": "teeth", "kind": "integer", "label": "Tooth Count (Z)", "default": 18, "range": "8–120", "description": "Number of involute gear teeth" },
-    { "name": "moduleMm", "kind": "length", "label": "Module (m)", "default": 2.0, "range": "0.5–12", "unit": "mm", "description": "Pitch diameter divided by tooth count" },
-    { "name": "faceWidthMm", "kind": "length", "label": "Face Width", "default": 12.0, "range": "2–100", "unit": "mm", "description": "Axial gear thickness" },
-    { "name": "boreDiameterMm", "kind": "length", "label": "Center Bore Ø", "default": 10.0, "range": "0–80", "unit": "mm", "description": "Shaft bore diameter (0 for solid)" },
-    { "name": "pressureAngleDeg", "kind": "angle", "label": "Pressure Angle", "default": 20, "range": "14.5–25", "unit": "°", "description": "Standard ISO 53 pressure angle" },
+    { "name": "module", "kind": "length", "label": "Module (m)", "default": 2.0, "range": "0.5–12", "unit": "mm", "description": "Pitch diameter divided by tooth count" },
+    { "name": "faceWidth", "kind": "length", "label": "Face Width", "default": 12.0, "range": "2–100", "unit": "mm", "description": "Axial gear thickness" },
+    { "name": "boreDiameter", "kind": "length", "label": "Center Bore Ø", "default": 10.0, "range": "0–80", "unit": "mm", "description": "Shaft bore diameter (0 for solid)" },
+    { "name": "pressureAngle", "kind": "angle", "label": "Pressure Angle", "default": 20, "range": "14.5–25", "unit": "°", "description": "Standard ISO 53 pressure angle" },
     { "name": "gearType", "kind": "enum", "label": "Gear Style", "default": "spur", "range": "spur | helical | planetary-sun", "description": "Tooth layout preset" }
   ]
 }

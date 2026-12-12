@@ -1,0 +1,130 @@
+name: Submit a Community Plugin
+description: Register an external @barocss/cad/plugin v2 ESM bundle (.mjs) on cad-plugins.barocss.com without cloning this repository.
+title: "[Plugin]: "
+labels: ["plugin-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a pure-TypeScript `@barocss/cad/plugin` v2 plugin hosted on your own GitHub Release or HTTPS CDN.
+        Our automated workflow will fetch your `.mjs` bundle, verify its `sha384` SRI hash, run static security checks & isolated B-Rep verification (`env: {}`, `5s` timeout), render 3D previews, and open a PR adding `registry/community/<id>.json`.
+
+        Tip: Run `npx @barocss/cad-cli plugin verify` locally first to generate your exact `sha384` hash and confirm 100% pass.
+
+  - type: input
+    id: plugin_id
+    attributes:
+      label: Plugin ID
+      description: Lowercase slug matching your `defineCadPlugin` `manifest.id` (e.g. `acme-bracket-pro`).
+      placeholder: acme-bracket-pro
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_name
+    attributes:
+      label: Display Name
+      placeholder: ACME Bracket Pro
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: SemVer Version
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Features
+        - Parts
+        - Frames
+        - Sheet Metal
+        - DFM
+        - Drawings
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Plugin Kind
+      options:
+        - feature
+        - part-catalog
+        - profile-catalog
+        - sheet-bend-table
+        - dfm-rule-pack
+        - drawing-template
+    validations:
+      required: true
+
+  - type: dropdown
+    id: license
+    attributes:
+      label: License
+      options:
+        - MIT
+        - Apache-2.0
+        - BSD-2-Clause
+        - BSD-3-Clause
+        - ISC
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Author / Organization
+      placeholder: ACME Hardware
+    validations:
+      required: true
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: Source Repository URL (HTTPS)
+      placeholder: https://github.com/acme/barocss-plugin-bracket
+    validations:
+      required: true
+
+  - type: input
+    id: entry_url
+    attributes:
+      label: ESM Bundle URL (.mjs, HTTPS)
+      description: Direct immutable HTTPS URL to your bundled ESM `.mjs` (e.g. GitHub Release asset, `<= 250 KB`).
+      placeholder: https://github.com/acme/barocss-plugin-bracket/releases/download/v1.0.0/plugin.mjs
+    validations:
+      required: true
+
+  - type: input
+    id: sha384
+    attributes:
+      label: SHA-384 Subresource Integrity Hash
+      description: Exact `sha384-<base64>` hash of the `.mjs` file (`openssl dgst -sha384 -binary plugin.mjs | openssl base64 -A`).
+      placeholder: sha384-...
+    validations:
+      required: true
+
+  - type: input
+    id: permissions
+    attributes:
+      label: Declared Permissions (comma-separated)
+      description: Allowed values: `brep:read`, `brep:write`, `catalog:read`, `dfm:evaluate`, `drawing:template`, or exact `catalog:fetch:https://domain.example/path` (no `*` wildcards).
+      placeholder: brep:read, brep:write
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Short Description
+      description: 10–400 characters explaining what your plugin builds or provides.
+      placeholder: Parametric gusseted L-bracket solid generator with mounting holes and MCP tool schema.
+    validations:
+      required: true
