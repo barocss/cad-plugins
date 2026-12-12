@@ -1,0 +1,8 @@
+# Protect registry metadata, verification pipeline, CI workflows, and marketplace site
+/registry/ @easylogic
+/.github/ @easylogic
+/scripts/ @easylogic
+/site/ @easylogic
+/package.json @easylogic
+/pnpm-lock.yaml @easylogic
+/CONTRIBUTING.md @easylogic
