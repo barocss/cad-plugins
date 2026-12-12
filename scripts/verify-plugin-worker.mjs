@@ -171,7 +171,10 @@ async function run() {
 
     const doc = projectBreps([previewBrep], ['iso'], { hidden: true });
     const rawSvg = renderSvg(doc, { width: 640, height: 420, hidden: true });
-    const svg = rawSvg.replace(/<rect width="100%" height="100%" fill="white"\s*\/>/, '');
+    // Transparent canvas + thickened 2.2px primary visible edges so 64x64 thumbnails stay razor-sharp
+    const svg = rawSvg
+      .replace(/<rect width="100%" height="100%" fill="white"\s*\/>/, '')
+      .replace(/stroke-width="1\.6"/g, 'stroke-width="2.2"');
     const png = await renderPng(doc, { width: 640, height: 420, hidden: true });
     assert.match(svg, /<svg[\s>]/, `${id}: invalid SVG preview`);
     assert.ok(png.byteLength > 500, `${id}: PNG preview unexpectedly small`);
