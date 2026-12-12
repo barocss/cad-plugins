@@ -52,6 +52,7 @@ const OFFICIAL_PLUGIN_IDS = Object.freeze(
   new Set([
     'aluminum-8020-profiles',
     'barocss-gears-pro',
+    'barocss-photo-to-cad-bridge',
     'sheet-bend-tables-kr',
     'barocss-iso-fasteners-catalog',
     'barocss-dfm-cnc-aerospace',

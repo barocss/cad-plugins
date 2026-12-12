@@ -1,0 +1,27 @@
+{
+  "spiVersion": 2,
+  "id": "barocss-photo-to-cad-bridge",
+  "name": "Photo-to-CAD Bridge (Image-to-3D → Mesh-to-CAD)",
+  "version": "1.0.0",
+  "description": "Typed Image-to-3D adapter & Mesh-to-CAD parametric B-Rep reconstruction pipeline with 100% offline local-profile-reconstruct mode (espresso-mug, bottle-vessel, stepped-housing) and optional Tripo3D, Meshy, TRELLIS, and BaroCSS Cloud hooks.",
+  "author": "BaroCSS Official",
+  "license": "MIT",
+  "repo": "https://github.com/barocss/cad-plugins",
+  "npm": "@barocss/plugin-photo-to-cad-bridge",
+  "entry": "./index.ts",
+  "sdkRange": "^0.3.1",
+  "category": "Features",
+  "kind": "feature",
+  "runtime": "esm",
+  "tags": ["photo-to-cad", "image-to-3d", "mesh-to-cad", "reconstruct", "tripo3d", "meshy", "ai"],
+  "permissions": ["brep:read", "brep:write"],
+  "codeExample": "import photoBridgePlugin, { reconstructSolidFromPhotoSpec } from 'https://cad-plugins.barocss.com/bundles/barocss-photo-to-cad-bridge.mjs';\nconst dispose = photoBridgePlugin.register();\nconst mug = reconstructSolidFromPhotoSpec({ preset: 'espresso-mug', diameter: 80, height: 94, wallThickness: 3.5, chamferBase: 6, addHandle: true });",
+  "parameters": [
+    { "name": "preset", "kind": "enum", "label": "Silhouette Preset", "default": "espresso-mug", "range": "espresso-mug | bottle-vessel | stepped-housing", "description": "Offline reconstructed silhouette profile" },
+    { "name": "diameter", "kind": "length", "label": "Outer Diameter", "default": 80, "range": "20–300", "unit": "mm", "description": "Calibrated real-world outer diameter" },
+    { "name": "height", "kind": "length", "label": "Total Height", "default": 94, "range": "20–400", "unit": "mm", "description": "Calibrated real-world vertical height" },
+    { "name": "wallThickness", "kind": "length", "label": "Wall Thickness", "default": 3.5, "range": "1.2–20", "unit": "mm", "description": "Hollow shell wall thickness" },
+    { "name": "chamferBase", "kind": "length", "label": "Base Chamfer", "default": 6, "range": "0–25", "unit": "mm", "description": "Tapered bottom foot chamfer" },
+    { "name": "addHandle", "kind": "boolean", "label": "Include D-Handle", "default": true, "description": "Attach curved side D-handle (espresso-mug preset)" }
+  ]
+}
