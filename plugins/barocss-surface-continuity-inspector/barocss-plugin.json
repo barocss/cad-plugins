@@ -1,0 +1,33 @@
+{
+  "spiVersion": 2,
+  "id": "barocss-surface-continuity-inspector",
+  "name": "Class-A Surface & G2 Continuity Inspector",
+  "version": "1.0.0",
+  "description": "First official target:'studio' sandboxed UI extension mounting a capability-gated right-drawer Class-A G0/G1/G2 continuity & Zebra checklist over the barocss-studio-ext-v1 postMessage bridge, paired with a parametric Class-A G2 lofted fairing generator.",
+  "author": "BaroCSS Official",
+  "license": "MIT",
+  "repo": "https://github.com/barocss/cad-plugins",
+  "npm": "@barocss/plugin-surface-continuity-inspector",
+  "entry": "./index.ts",
+  "sdkRange": "^0.4.0",
+  "category": "Features",
+  "kind": "feature",
+  "runtime": "esm",
+  "target": "studio",
+  "studioUi": {
+    "panelId": "surface-continuity-inspector",
+    "title": "Class-A Surface & G2 Inspector",
+    "slot": "right-drawer",
+    "capabilities": ["selection:read", "feature:insert"],
+    "iframeEntry": "https://cad-plugins.barocss.com/bundles/barocss-surface-continuity-inspector.html"
+  },
+  "tags": ["class-a", "surfacing", "g2", "continuity", "zebra", "curvature", "studio-app"],
+  "permissions": ["brep:read", "brep:write"],
+  "codeExample": "import surfaceInspectorPlugin, { buildClassABlendCanopyBrep } from 'https://cad-plugins.barocss.com/bundles/barocss-surface-continuity-inspector.mjs';\nconst dispose = surfaceInspectorPlugin.register();\nconst fairing = buildClassABlendCanopyBrep({ span: 72, width: 44, archRise: 14, thickness: 6 });",
+  "parameters": [
+    { "name": "span", "kind": "length", "label": "Fairing Span (X)", "default": 72, "range": "30–240", "unit": "mm", "description": "Longitudinal span across the 3 lofted Class-A sections" },
+    { "name": "width", "kind": "length", "label": "Base Width (Y)", "default": 44, "range": "20–180", "unit": "mm", "description": "Transverse chord width at mid-span" },
+    { "name": "archRise", "kind": "length", "label": "Crown Arch Rise", "default": 14, "range": "4–60", "unit": "mm", "description": "Mid-span aerodynamic crown elevation" },
+    { "name": "thickness", "kind": "length", "label": "Section Thickness", "default": 6, "range": "2–30", "unit": "mm", "description": "Cross-section wall thickness" }
+  ]
+}

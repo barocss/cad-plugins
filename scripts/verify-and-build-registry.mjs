@@ -54,6 +54,7 @@ const OFFICIAL_PLUGIN_IDS = Object.freeze(
     'aluminum-8020-profiles',
     'barocss-gears-pro',
     'barocss-photo-to-cad-bridge',
+    'barocss-surface-continuity-inspector',
     'sheet-bend-tables-kr',
     'barocss-iso-fasteners-catalog',
     'barocss-dfm-cnc-aerospace',
@@ -315,6 +316,19 @@ async function verifyAndRenderInRepoPlugin(pluginDir, schema) {
   const workerResult = runIsolatedPluginWorker(manifest.id, bundlePath);
   writeFileSync(join(PREVIEWS_DIR, `${manifest.id}.svg`), workerResult.svg, 'utf8');
   writeFileSync(join(PREVIEWS_DIR, `${manifest.id}.png`), Buffer.from(workerResult.pngBase64, 'base64'));
+
+  // Optional sandboxed Studio UI iframe HTML (`panel.html` -> `site/public/bundles/<id>.html`)
+  const panelHtmlPath = join(pluginDir, 'panel.html');
+  if (existsSync(panelHtmlPath)) {
+    const htmlText = readFileSync(panelHtmlPath, 'utf8');
+    if (/<script\b[^>]*\bsrc\s*=/i.test(htmlText)) {
+      throw new Error(`${manifest.id}/panel.html: external <script src=...> tags are forbidden in sandboxed Studio panels`);
+    }
+    if (/\beval\s*\(|\bnew\s+Function\s*\(|javascript:/i.test(htmlText)) {
+      throw new Error(`${manifest.id}/panel.html: eval(), new Function(), and javascript: URIs are forbidden`);
+    }
+    copyFileSync(panelHtmlPath, join(BUNDLES_DIR, `${manifest.id}.html`));
+  }
 
   const trustFields = resolveTrust(manifest.id, true);
   return {

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Class-A Surface &amp; G2 Continuity Inspector</title>
+    <style>
+      :root {
+        --bg: #0c121e;
+        --card: #121b2c;
+        --border: #22314d;
+        --text: #eef3fb;
+        --muted: #93a4bf;
+        --accent: #38bdf8;
+        --green: #34d399;
+        --green-bg: rgba(52, 211, 153, 0.14);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .title {
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .pill {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+      .card-title {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .kpi {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 6px 8px;
+      }
+      .kpi-label {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .kpi-val {
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 1px;
+      }
+      .rules {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .rule-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      input {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 7px;
+        font-size: 12px;
+      }
+      .btn-row {
+        display: flex;
+        gap: 6px;
+      }
+      button {
+        flex: 1;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #0284c7;
+        border-color: #38bdf8;
+        color: #ffffff;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      .log {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10.5px;
+        color: var(--muted);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 7px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <span class="title">Class-A Continuity &amp; G2 Inspector</span>
+      <span class="pill" id="bridge-status">sandbox="allow-scripts"</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Live Studio Document Telemetry (selection:read)</div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Nodes</div>
+          <div class="kpi-val" id="kpi-nodes">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Parameters</div>
+          <div class="kpi-val" id="kpi-params">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Canvases</div>
+          <div class="kpi-val" id="kpi-canvases">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Automotive Class-A Continuity Tolerances</div>
+      <div class="rules">
+        <div class="rule-row"><span><strong>G0 Position</strong> · Edge gap</span><span class="pill">&le; 0.001 mm</span></div>
+        <div class="rule-row"><span><strong>G1 Tangent</strong> · Normal angle jump</span><span class="pill">&le; 0.10&deg;</span></div>
+        <div class="rule-row"><span><strong>G2 Curvature</strong> · &Delta;&kappa; across seam</span><span class="pill">&le; 0.005 mm&#8315;&#185;</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Class-A Lofted Fairing Generator (feature:insert)</div>
+      <div class="controls">
+        <label>Span (mm)<input id="in-span" type="number" min="30" max="240" step="2" value="72" /></label>
+        <label>Width (mm)<input id="in-width" type="number" min="20" max="180" step="2" value="44" /></label>
+        <label>Crown Rise (mm)<input id="in-rise" type="number" min="4" max="60" step="1" value="14" /></label>
+        <label>Thickness (mm)<input id="in-thick" type="number" min="2" max="30" step="0.5" value="6" /></label>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-read">Sync Selection</button>
+        <button type="button" class="primary" id="btn-insert">+ Insert Class-A Fairing</button>
+      </div>
+    </div>
+
+    <div class="log" id="bridge-log">Ready · channel: barocss-studio-ext-v1</div>
+
+    <script>
+      (function () {
+        var CHANNEL = 'barocss-studio-ext-v1';
+        var seq = 0;
+        var logEl = document.getElementById('bridge-log');
+        var statusEl = document.getElementById('bridge-status');
+
+        function sendBridgeRequest(capability, payload) {
+          seq += 1;
+          var requestId = 'surf-ext-' + seq + '-' + Date.now();
+          var msg = {
+            channel: CHANNEL,
+            requestId: requestId,
+            capability: capability,
+            payload: payload || {}
+          };
+          logEl.textContent = '→ ' + capability + ' (' + requestId + ')';
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(msg, '*');
+          } else {
+            logEl.textContent = 'Standalone preview · mount inside BaroCSS CAD Studio to connect postMessage bridge.';
+          }
+        }
+
+        window.addEventListener('message', function (event) {
+          var data = event.data;
+          if (!data || data.channel !== CHANNEL) return;
+          if (data.ok) {
+            statusEl.textContent = '✓ Bridge Connected';
+            var payload = data.data || {};
+            if (typeof payload.nodeCount === 'number') {
+              document.getElementById('kpi-nodes').textContent = String(payload.nodeCount);
+            }
+            if (typeof payload.parameterCount === 'number') {
+              document.getElementById('kpi-params').textContent = String(payload.parameterCount);
+            }
+            if (typeof payload.canvasCount === 'number') {
+              document.getElementById('kpi-canvases').textContent = String(payload.canvasCount);
+            }
+            logEl.textContent = '✓ ' + data.requestId + ' → ' + JSON.stringify(payload);
+          } else {
+            logEl.textContent = '✕ ' + data.requestId + ' → ' + String(data.error || 'Bridge error');
+          }
+        });
+
+        document.getElementById('btn-read').addEventListener('click', function () {
+          sendBridgeRequest('selection:read', {});
+        });
+
+        document.getElementById('btn-insert').addEventListener('click', function () {
+          sendBridgeRequest('feature:insert', {
+            kind: 'class-a-blend-fairing',
+            span: Number(document.getElementById('in-span').value || 72),
+            width: Number(document.getElementById('in-width').value || 44),
+            archRise: Number(document.getElementById('in-rise').value || 14),
+            thickness: Number(document.getElementById('in-thick').value || 6)
+          });
+        });
+
+        // Auto-query current Studio document selection on mount
+        sendBridgeRequest('selection:read', {});
+      })();
+    </script>
+  </body>
+</html>
