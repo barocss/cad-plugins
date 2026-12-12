@@ -22,7 +22,7 @@
       "target": "universal",
       "tags": ["iso", "din", "fasteners", "bolts", "bom"],
       "permissions": ["brep:read", "catalog:read"],
-      "screenshots": ["./previews/barocss-gears-pro.svg"],
+      "screenshots": ["./previews/barocss-iso-fasteners-catalog.svg", "./previews/barocss-iso-fasteners-catalog.png"],
       "verified": true,
       "codeExample": "import { registerPartCatalogProvider } from '@barocss/cad/plugin';\n// Install @barocss/cad-parts to enable ISO/DIN hardware catalogs in Studio & MCP.",
       "parameters": [
@@ -51,7 +51,7 @@
       "target": "universal",
       "tags": ["dfm", "cnc", "aerospace", "quoting", "quality"],
       "permissions": ["brep:read", "dfm:evaluate"],
-      "screenshots": ["./previews/aluminum-8020-profiles.svg"],
+      "screenshots": ["./previews/barocss-dfm-cnc-aerospace.svg", "./previews/barocss-dfm-cnc-aerospace.png"],
       "verified": true,
       "codeExample": "import { analyzeDfm } from '@barocss/cad-cae/dfm';\nconst report = analyzeDfm(partBrep, { process: 'cnc-5axis', material: 'al7075', minWallMm: 1.2 });",
       "parameters": [
@@ -65,7 +65,7 @@
       "id": "barocss-iso-a3-drawing-kit",
       "name": "ISO 7200 A3/A4 Drawing Template Kit",
       "version": "0.4.0",
-      "description": "Production 2D drawing sheet preset bundling ISO 7200 title blocks, third/first-angle projection symbols, ISO 128 material hatching, and #30863 BOM balloons.",
+      "description": "Production 2D drawing sheet preset bundling ISO 7200 title blocks, third/first-angle projection symbols, ISO 128 material hatching, and automated BOM balloons.",
       "author": "BaroCSS Official",
       "license": "MIT",
       "repo": "https://github.com/barocss/cad",
@@ -80,7 +80,7 @@
       "target": "universal",
       "tags": ["iso7200", "pdf", "dxf", "bom", "balloons"],
       "permissions": ["brep:read", "drawing:template"],
-      "screenshots": ["./previews/sheet-bend-tables-kr.svg"],
+      "screenshots": ["./previews/barocss-iso-a3-drawing-kit.svg", "./previews/barocss-iso-a3-drawing-kit.png"],
       "verified": true,
       "codeExample": "import { renderDrawingSheetSvg } from '@barocss/cad-projection';\nimport { renderPdf } from '@barocss/cad-projection/pdf';",
       "parameters": [

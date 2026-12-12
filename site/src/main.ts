@@ -240,10 +240,14 @@ function renderModal(plugin: PluginEntry): string {
         <pre class="code-block">${escapeHtml(code)}</pre>
 
         <div class="modal-footer">
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             ${plugin.repo ? `<a class="btn" href="${escapeHtml(plugin.repo)}" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>` : ''}
-            ${plugin.npm ? `<span class="badge">npm: <code>${escapeHtml(plugin.npm)}</code></span>` : ''}
-            ${plugin.entryUrl ? `<a class="btn" href="${escapeHtml(plugin.entryUrl)}" target="_blank" rel="noopener noreferrer">Bundle / Asset ↗</a>` : ''}
+            ${
+              plugin.npm
+                ? `<button type="button" class="btn" data-copy-cmd="pnpm add ${escapeHtml(plugin.npm)}" title="Copy install command to clipboard">📋 Copy <code>pnpm add ${escapeHtml(plugin.npm)}</code></button>`
+                : ''
+            }
+            ${plugin.entryUrl ? `<a class="btn" href="${escapeHtml(plugin.entryUrl)}" target="_blank" rel="noopener noreferrer">${plugin.runtime === 'npm-package' ? 'Release Tarball ↗' : 'ESM Bundle ↗'}</a>` : ''}
           </div>
           <a class="btn btn-primary" style="flex:0 0 auto;" href="${escapeHtml(installHref)}" target="_blank" rel="noopener noreferrer">
             Open in BaroCSS Studio ↗
@@ -366,6 +370,19 @@ function render(): void {
       selectedPluginId = null;
       window.history.replaceState(null, '', window.location.pathname);
       render();
+    });
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-copy-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.dataset.copyCmd ?? '';
+      if (!cmd) return;
+      void navigator.clipboard?.writeText(cmd);
+      const original = btn.innerHTML;
+      btn.textContent = `✓ Copied: ${cmd}`;
+      setTimeout(() => {
+        btn.innerHTML = original;
+      }, 1800);
     });
   });
 }

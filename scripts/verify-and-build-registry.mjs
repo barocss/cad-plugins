@@ -31,6 +31,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { build as esbuild } from 'esbuild';
+import { renderOfficialExternalPreviews } from './render-official-external-previews.mjs';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
 const WORKER_PATH = resolve(import.meta.dirname, 'verify-plugin-worker.mjs');
@@ -423,6 +424,7 @@ async function main() {
   mkdirSync(BUNDLES_DIR, { recursive: true });
   mkdirSync(PREVIEWS_DIR, { recursive: true });
   copyFileSync(SCHEMA_PATH, join(SITE_PUBLIC_DIR, 'registry.schema.json'));
+  await renderOfficialExternalPreviews(PREVIEWS_DIR);
 
   const entries = [];
   const seenIds = new Set();
